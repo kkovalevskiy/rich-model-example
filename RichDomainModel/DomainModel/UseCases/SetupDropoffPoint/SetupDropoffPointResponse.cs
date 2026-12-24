@@ -1,0 +1,3 @@
+namespace DomainModel.UseCases.SetupDropoffPoint;
+
+public class SetupDropoffPointResponse;
