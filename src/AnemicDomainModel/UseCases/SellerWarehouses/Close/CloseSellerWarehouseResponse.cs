@@ -1,0 +1,3 @@
+namespace AnemicDomainModel.UseCases.SellerWarehouses.Close;
+
+public record CloseSellerWarehouseResponse;
