@@ -1,0 +1,3 @@
+namespace RichDomainModel.UseCases.SellerWarehouses.Close;
+
+public record CloseSellerWarehouseResponse;

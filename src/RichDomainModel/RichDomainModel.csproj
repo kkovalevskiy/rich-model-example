@@ -10,4 +10,12 @@
       <PackageReference Include="MediatR" Version="15.0.0" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Content Remove="..\..\..\..\Users\kkovalevskiy\.nuget\packages\vogen\8.0.7\contentFiles\any\netstandard2.0\Vogen.targets" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\RichDomainModel.ValueObjects\RichDomainModel.ValueObjects.csproj" />
+    </ItemGroup>
+
 </Project>

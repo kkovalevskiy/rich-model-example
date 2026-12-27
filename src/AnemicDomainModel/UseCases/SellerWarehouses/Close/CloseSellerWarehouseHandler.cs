@@ -22,6 +22,7 @@ public class CloseSellerWarehouseHandler(
         
         // business logic
         sellerWarehouse.State = State.Closed;
+        sellerWarehouse.ConnectedDropoffPointId = null;
         dropoffPoint?.ConnectedSellerWarehousesCount -= 1;
 
         // transaction

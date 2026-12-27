@@ -1,0 +1,3 @@
+namespace RichDomainModel.UseCases.SellerWarehouses.SetDropoffPoint;
+
+public record SetDropoffPointResponse;

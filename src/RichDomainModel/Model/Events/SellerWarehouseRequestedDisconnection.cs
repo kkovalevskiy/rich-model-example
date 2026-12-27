@@ -1,0 +1,5 @@
+using RichDomainModel.ValueObjects;
+
+namespace RichDomainModel.Model.Events;
+
+public record SellerWarehouseRequestedDisconnection(SellerWarehouseId SellerWarehouseId, DropoffPointId DropoffPointId): ISellerWarehouseEvent;
