@@ -7,7 +7,7 @@ public class OpenSellerWarehouseHandler(ISellerWarehouseRepository repository): 
 {
     public async Task<OpenSellerWarehouseResponse> Handle(OpenSellerWarehouseRequest request, CancellationToken cancellationToken)
     {
-        var sellerWarehouse = await repository.GetById(request.SellerWarehouseId, cancellationToken);
+        var sellerWarehouse = await repository.GetById(request.SellerWarehouseId);
         if (sellerWarehouse.State is State.Open)
         {
             // already opened
@@ -17,17 +17,19 @@ public class OpenSellerWarehouseHandler(ISellerWarehouseRepository repository): 
         if (sellerWarehouse.State is not State.Created)
         {
             throw new DomainException(
-                $"Can open only created warehouses, but {request.SellerWarehouseId} was in {sellerWarehouse.State} state");
+                $"Can open only created warehouses, but {request.SellerWarehouseId} was " +
+                $"in {sellerWarehouse.State} state");
         }
 
         if (sellerWarehouse.ConnectedDropoffPointId is null)
         {
             throw new DomainException(
-                $"Can not open warehouse without dropoff point, {request.SellerWarehouseId} seller warehouse has no connected dropoff point");
+                $"Can not open warehouse without dropoff point, {request.SellerWarehouseId} " +
+                $"seller warehouse has no connected dropoff point");
         }
 
         sellerWarehouse.State = State.Open;
-        await repository.Update(sellerWarehouse, cancellationToken);
+        await repository.Update(sellerWarehouse);
         return new OpenSellerWarehouseResponse();
     }
 }

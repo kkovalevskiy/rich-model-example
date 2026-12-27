@@ -2,9 +2,9 @@ namespace AnemicDomainModel.Model;
 
 public interface IDropoffPointRepository
 {
-    Task<DropoffPoint?> FindById(long dropoffPointId, CancellationToken ct);
+    Task<DropoffPoint?> FindById(long dropoffPointId);
     
-    Task Add(DropoffPoint dropoffPoint, CancellationToken ct);
+    Task Add(DropoffPoint dropoffPoint);
     
-    Task Update(DropoffPoint dropoffPoint, CancellationToken ct);
+    Task Update(DropoffPoint dropoffPoint);
 }

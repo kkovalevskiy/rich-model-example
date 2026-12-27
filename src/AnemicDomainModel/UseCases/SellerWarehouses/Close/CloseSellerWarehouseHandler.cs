@@ -10,25 +10,29 @@ public class CloseSellerWarehouseHandler(
 {
     public async Task<CloseSellerWarehouseResponse> Handle(CloseSellerWarehouseRequest request, CancellationToken cancellationToken)
     {
-        var sellerWarehouse = await sellerWarehouseRepository.GetById(request.SellerWarehouseId, cancellationToken);
+        var sellerWarehouse = await sellerWarehouseRepository.GetById(request.SellerWarehouseId);
         if (sellerWarehouse.State is State.Closed)
         {
             return new CloseSellerWarehouseResponse();
         }
-
+        
         var dropoffPoint = sellerWarehouse.ConnectedDropoffPointId is not null
-            ? await dropoffPointRepository.GetById(sellerWarehouse.ConnectedDropoffPointId.Value, cancellationToken)
+            ? await dropoffPointRepository.GetById(sellerWarehouse.ConnectedDropoffPointId.Value)
             : null;
+        
+        // business logic
+        sellerWarehouse.State = State.Closed;
         dropoffPoint?.ConnectedSellerWarehousesCount -= 1;
 
-        await using var transaction = await transactionProvider.BeginTransaction(cancellationToken);
-        sellerWarehouse.State = State.Closed;
-        await sellerWarehouseRepository.Update(sellerWarehouse, cancellationToken);
+        // transaction
+        await using var transaction = await transactionProvider.BeginTransaction();
+        
+        await sellerWarehouseRepository.Update(sellerWarehouse);
         if (dropoffPoint is not null)
         {
-            await dropoffPointRepository.Update(dropoffPoint, cancellationToken);
+            await dropoffPointRepository.Update(dropoffPoint);
         }
-        await transaction.Commit(cancellationToken);
+        await transaction.Commit();
         
         return new CloseSellerWarehouseResponse();
     }

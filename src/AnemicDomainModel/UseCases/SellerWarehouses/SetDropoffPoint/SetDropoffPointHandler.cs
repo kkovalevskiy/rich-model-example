@@ -12,30 +12,33 @@ public class SetDropoffPointHandler(
     
     public async Task<SetDropoffPointResponse> Handle(SetDropoffPointRequest request, CancellationToken cancellationToken)
     {
-        var sellerWarehouse = await sellerWarehouseRepository.GetById(request.SellerWarehouseId, cancellationToken);
+        var sellerWarehouse = await sellerWarehouseRepository.GetById(request.SellerWarehouseId);
         if (sellerWarehouse.ConnectedDropoffPointId == request.DropoffPointId)
         {
             // already connected
             return new SetDropoffPointResponse();
         }
 
-        if (sellerWarehouse.State is State.Created or State.Open == false)
+        if (sellerWarehouse.State is State.Closed)
         {
             throw new DomainException(
-                $"Can not set dropoff point for seller warehouse {request.SellerWarehouseId} since it's in {sellerWarehouse.State}");
+                $"Can not set dropoff point for seller warehouse {request.SellerWarehouseId} " +
+                $"since it's in {sellerWarehouse.State}");
         }
         
-        var dropoffPoint = await dropoffPointRepository.GetById(request.DropoffPointId, cancellationToken);
+        var dropoffPoint = await dropoffPointRepository.GetById(request.DropoffPointId);
         if (dropoffPoint.ConnectedSellerWarehousesCount == MaxConnectedSellerWarehouses)
         {
             throw new DomainException(
-                $"Can not connect seller warehouse {request.SellerWarehouseId} to dropoff point {request.DropoffPointId} since limit has been reached");
+                $"Can not connect seller warehouse {request.SellerWarehouseId} to dropoff point " +
+                $"{request.DropoffPointId} since limit has been reached");
         }
         
-        var oldDropoffPoint = sellerWarehouse.ConnectedDropoffPointId.HasValue  ? 
-            await dropoffPointRepository.GetById(sellerWarehouse.ConnectedDropoffPointId.Value, cancellationToken) 
+        var oldDropoffPoint = sellerWarehouse.ConnectedDropoffPointId.HasValue  
+            ? await dropoffPointRepository.GetById(sellerWarehouse.ConnectedDropoffPointId.Value) 
             : null;
 
+        // business logic
         sellerWarehouse.ConnectedDropoffPointId = dropoffPoint.DropoffPointId;
         dropoffPoint.ConnectedSellerWarehousesCount += 1;
         if (oldDropoffPoint != null)
@@ -43,14 +46,15 @@ public class SetDropoffPointHandler(
             oldDropoffPoint.ConnectedSellerWarehousesCount -= 1;
         }
         
-        await using var transaction = await transactionProvider.BeginTransaction(cancellationToken);
-        await sellerWarehouseRepository.Update(sellerWarehouse, cancellationToken);
-        await dropoffPointRepository.Update(dropoffPoint, cancellationToken);
+        // transaction
+        await using var transaction = await transactionProvider.BeginTransaction();
+        await sellerWarehouseRepository.Update(sellerWarehouse);
+        await dropoffPointRepository.Update(dropoffPoint);
         if (oldDropoffPoint != null)
         {
-            await dropoffPointRepository.Update(oldDropoffPoint, cancellationToken);
+            await dropoffPointRepository.Update(oldDropoffPoint);
         }
-        await transaction.Commit(cancellationToken);
+        await transaction.Commit();
         
         return new SetDropoffPointResponse();
     }
