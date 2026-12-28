@@ -8,5 +8,5 @@ public record ChangeDropoffPointProcessData
     
     public required DropoffPointId NewDropoffPointId { get; init; }
     
-    public required DropoffPointId? OlDropoffPointId { get; init; }
+    public required DropoffPointId? OldDropoffPointId { get; init; }
 }

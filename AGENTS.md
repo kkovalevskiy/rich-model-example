@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-A teaching/comparison example: the same small domain is implemented twice, side by side — once as an **anemic** domain model and once as a **rich** one. There is no host, DI container, or entry point; all three projects are class libraries (`tests/` is currently empty, and there is no test project in the solution). The point of the code is the contrast, so when you change one implementation, mirror the change in the other to keep the comparison meaningful.
+A teaching/comparison example: the same small domain is implemented twice, side by side — once as an **anemic** domain model and once as a **rich** one. There is no host, DI container, or entry point; all projects are class libraries (`tests/` is currently empty, and there is no test project in the solution). The point of the code is the contrast, so when you change one implementation, mirror the change in the other to keep the comparison meaningful.
 
 Domain under study: a **SellerWarehouse** (state machine Created/Open/Closed, connects to at most one **DropoffPoint**) and a **DropoffPoint** (tracks how many seller warehouses are connected, limit 30). Use cases: create/open/close a seller warehouse, set its dropoff point, create a dropoff point.
 
@@ -17,7 +17,7 @@ dotnet test                                                # no test projects ex
 ```
 
 - SDK: .NET 10 (`net10.0`), `ImplicitUsings` and `Nullable` enabled in every project.
-- Dependencies are declared per-project (no `Directory.Build.props` / central package management): MediatR 15.0.0, Vogen 8.0.7.
+- Dependencies are declared per-project (no `Directory.Build.props` / central package management): MediatR 15.0.0, Vogen 8.0.7; data access projects add EF Core 10.0.16, Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4 and FluentMigrator 5.2.0.
 - Once a test project exists, run one test with `dotnet test <project> --filter "FullyQualifiedName~<TestName>"`.
 
 ## Projects
@@ -37,7 +37,19 @@ dotnet test                                                # no test projects ex
   - Factories: `Create(request)` for new aggregates, `Restore(data, processData?)` for rehydration from storage, `GetDataToSave()` to produce the persistence model.
   - Aggregate methods take the use-case request record, verify the id matches (`VerifySellerWarehouseId` / `VerifyDropoffPoint`), and mutate internal state. Handlers only load → call the aggregate method → `Update`.
   - State transitions are enforced by the `AllowedStateTransitions` dictionary (Created→Open/Closed, Open→Closed); anything else throws `DomainException`, unless it is a no-op (already in target state).
-  - Cross-aggregate connection changes are modeled as an explicit process: `ChangeDropoffPointProcessData` records the new and (optional) old dropoff point while a change is in flight. The aggregate emits domain events, and `SetDropoffPointHandler` also implements `IRequestHandler<T>` for each event, loading and updating the *other* aggregate. Events are collected in a private list and drained with `TakeEvents()`. Note: `TakeEvents()` is not consumed anywhere in the repo — dispatching/persisting events is left to the (future) consumer.
+  - Cross-aggregate connection changes are modeled as an explicit process: `ChangeDropoffPointProcessData` records the new and (optional) old dropoff point while a change is in flight. The aggregate emits domain events, and `SetDropoffPointHandler` also implements `IRequestHandler<T>` for each event, loading and updating the *other* aggregate. Events are collected in a private list and drained with `TakeEvents()`; `RichDomainModel.DataAccess.EntityFramework` drains them into the outbox. `GetChangeDropoffPointProcessDataToSave()` exposes the in-flight process for persistence.
+
+- **`src/AnemicDomainModel.DataAccess.EntityFramework`** — EF Core + Npgsql + FluentMigrator for the anemic model (PostgreSQL schema `public`, database `domain_model`):
+  - Mutable `SellerWarehouse`/`DropoffPoint` are mapped directly; snake_case configurations; `xmin` concurrency tokens.
+  - Repositories load tracked entities and `EnsureTracked` compares by reference; `ITransactionProvider` wraps multi-aggregate writes.
+
+- **`src/RichDomainModel.DataAccess.EntityFramework`** — same stack for the rich model (PostgreSQL schema `rich`, database `domain_model`):
+  - `SellerWarehouseData` and `DropoffPointData` are mapped as EF entities directly; VO conversions live in `ValueObjectConverters`. The in-flight `ChangeDropoffPointProcessData` is stored in the same `seller_warehouses` row as shadow properties `change_new_dropoff_point_id` / `change_old_dropoff_point_id`.
+  - Repositories load `Data` tracked and build aggregates via `Restore`; `Update` applies the new immutable `Data` with `CurrentValues.SetValues` onto the tracked row, located by key (`EnsureTracked` compares by key, because records are rebuilt with `with`), and throws `DomainException` when the row was not loaded in the same scope.
+  - `Add`/`Update` drain `TakeEvents()` into the `rich.domain_events` outbox in the **same** `SaveChangesAsync` as the data, so persistence and event capture are atomic. Rows are left with `processed_at IS NULL` — outbox processing is assumed to run outside this example (no dispatcher/worker here).
+  - `domain_events` columns: `outbox_message_id` (bigserial), `aggregate_type` (`seller_warehouse`/`dropoff_point`), `aggregate_id`, `event_type` (short CLR type name, see `EventTypeRegistry`), `payload` (jsonb), `created_at`, `processed_at`.
+  - No explicit transactions: each `SaveChanges` is atomic, cross-aggregate consistency is eventual via the outbox.
+  - Migration `M202612280002_RichInitialSchema`; DI entry points `AddRichDomainModelDataAccess` and `AddRichDomainModelMigrations`/`MigrateUp`.
 
 ## Conventions and gotchas
 

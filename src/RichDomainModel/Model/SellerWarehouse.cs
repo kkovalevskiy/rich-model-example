@@ -60,7 +60,7 @@ public class SellerWarehouse
         _changeDropoffPointProcess = new ChangeDropoffPointProcessData
         {
             SellerWarehouseId = SellerWarehouseId,
-            OlDropoffPointId = _sellerWarehouseData.ConnectedDropoffPointId,
+            OldDropoffPointId = _sellerWarehouseData.ConnectedDropoffPointId,
             NewDropoffPointId = request.DropoffPointId
         };
         
@@ -80,11 +80,11 @@ public class SellerWarehouse
             ConnectedDropoffPointId = _changeDropoffPointProcess.NewDropoffPointId
         };
         
-        if (_changeDropoffPointProcess.OlDropoffPointId is not null)
+        if (_changeDropoffPointProcess.OldDropoffPointId is not null)
         {
             _events.Add(new SellerWarehouseRequestedDisconnection(
-                SellerWarehouseId, 
-                _changeDropoffPointProcess.OlDropoffPointId.Value));
+                SellerWarehouseId,
+                _changeDropoffPointProcess.OldDropoffPointId.Value));
         }
         else
         {
@@ -138,6 +138,8 @@ public class SellerWarehouse
     }
 
     public SellerWarehouseData GetDataToSave() => _sellerWarehouseData;
+
+    public ChangeDropoffPointProcessData? GetChangeDropoffPointProcessDataToSave() => _changeDropoffPointProcess;
     
     public IReadOnlyCollection<ISellerWarehouseEvent> TakeEvents()
     {

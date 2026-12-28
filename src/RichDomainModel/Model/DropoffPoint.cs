@@ -22,6 +22,8 @@ public class DropoffPoint
         return new DropoffPoint(data);
     }
 
+    public static DropoffPoint Restore(DropoffPointData data) => new(data);
+
     private DropoffPoint(DropoffPointData data)
     {
         _data = data;

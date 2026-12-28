@@ -1,20 +1,20 @@
 services:
   postgres:
     image: postgres:16
-    container_name: anemic-domain-model-postgres
+    container_name: domain-model-postgres
     environment:
-      POSTGRES_DB: anemic_domain_model
+      POSTGRES_DB: domain_model
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
     volumes:
-      - anemic-domain-model-postgres-data:/var/lib/postgresql/data
+      - domain-model-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d anemic_domain_model"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d domain_model"]
       interval: 2s
       timeout: 2s
       retries: 30
 
 volumes:
-  anemic-domain-model-postgres-data:
+  domain-model-postgres-data:
