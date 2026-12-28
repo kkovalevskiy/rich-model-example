@@ -8,13 +8,11 @@ public class CreateSellerWarehouseHandler(ISellerWarehouseRepository repository)
 {
     public async Task<CreateSellerWarehouseResponse> Handle(CreateSellerWarehouseRequest request, CancellationToken cancellationToken)
     {
-        // business logic
         var sellerWarehouse = new SellerWarehouse()
         {
             SellerWarehouseId =  request.SellerWarehouseId,
             State = State.Created
         };
-        // transaction
         await repository.Add(sellerWarehouse);
         return new CreateSellerWarehouseResponse();
     }

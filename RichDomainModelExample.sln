@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RichDomainModel", "src\Rich
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RichDomainModel.ValueObjects", "src\RichDomainModel.ValueObjects\RichDomainModel.ValueObjects.csproj", "{1EAEA40A-BF31-4866-AB2C-E3C7FD40A57B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnemicDomainModel.DataAccess.EntityFramework", "src\AnemicDomainModel.DataAccess.EntityFramework\AnemicDomainModel.DataAccess.EntityFramework.csproj", "{882796BC-ABD4-420B-93B8-5F08410F5F08}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -19,6 +21,7 @@ Global
 		{475FA6E7-BA50-4372-B5F9-186F03F620E6} = {A86BB56E-24F0-449E-90C4-7DE9E0C5FDB9}
 		{A9C19BFB-C8A2-48ED-B91F-85398A8A2F61} = {A86BB56E-24F0-449E-90C4-7DE9E0C5FDB9}
 		{1EAEA40A-BF31-4866-AB2C-E3C7FD40A57B} = {A86BB56E-24F0-449E-90C4-7DE9E0C5FDB9}
+		{882796BC-ABD4-420B-93B8-5F08410F5F08} = {A86BB56E-24F0-449E-90C4-7DE9E0C5FDB9}
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{475FA6E7-BA50-4372-B5F9-186F03F620E6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -33,5 +36,9 @@ Global
 		{1EAEA40A-BF31-4866-AB2C-E3C7FD40A57B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1EAEA40A-BF31-4866-AB2C-E3C7FD40A57B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1EAEA40A-BF31-4866-AB2C-E3C7FD40A57B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{882796BC-ABD4-420B-93B8-5F08410F5F08}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{882796BC-ABD4-420B-93B8-5F08410F5F08}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{882796BC-ABD4-420B-93B8-5F08410F5F08}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{882796BC-ABD4-420B-93B8-5F08410F5F08}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
